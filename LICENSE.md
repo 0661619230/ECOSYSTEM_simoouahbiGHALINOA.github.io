@@ -29,7 +29,7 @@
 </p>
 
 <p align="center">
-  <strong>ECO-SYS</strong> · An independent ecosystem by <a href="https://github.com/simoouahbiGHALINOA">@simoouahbiGHALINOA</a>
+  <strong>ECO-SYS</strong> · An independent ecosystem by <a href="https://github.com/simoouahbiGHALINOA">simoouahbiGHALINOA</a>
   <br>
   <sub>Open source foundation · Independent development · Community collaboration</sub>
 </p>
@@ -56,7 +56,7 @@
 
 # MIT License
 
-Copyright (c) 2026 @simoouahbiGHALINOA
+Copyright (c) 2026 simoouahbiGHALINOA
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -86,8 +86,8 @@ SOFTWARE.
 
 The GitHub owner of this repository is **simoouahbiGHALINOA**. ECO was initiated and developed by **simoouahbiGHALINOA**.
 
-- **Repository owner profile:** [@simoouahbiGHALINOA](https://github.com/simoouahbiGHALINOA)
-- **ECO creator profile:** [@simoouahbiGHALINOA](https://github.com/simoouahbiGHALINOA)
+- **Repository owner profile:** [simoouahbiGHALINOA](https://github.com/simoouahbiGHALINOA)
+- **ECO creator profile:** [simoouahbiGHALINOA](https://github.com/simoouahbiGHALINOA)
 - **This repository:** [simoouahbiGHALINOA.github.io](https://github.com/simoouahbiGHALINOA/simoouahbiGHALINOA.github.io)
 - **ECO website:** [www.0661619230.com](https://www.0661619230.com)
 
