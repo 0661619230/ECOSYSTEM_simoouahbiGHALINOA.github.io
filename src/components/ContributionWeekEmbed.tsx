@@ -2,20 +2,6 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RefreshCw } from 'lucide-react';
 
-interface ContributionDay {
-  date: string;
-  count: number;
-}
-
-interface GitHubContributionData {
-  site: string;
-  username: string;
-  repository: string;
-  branch: string;
-  generatedAt: string;
-  days: ContributionDay[];
-}
-
 interface EcosystemContributionDay {
   date: string;
   ecosystem: number;
@@ -30,32 +16,7 @@ interface EcosystemContributionData {
 
 type ContributionSource = 'eco' | 'github';
 
-const ECO_CONTRIBUTION_API_BASE_URL = 'https://0661619230.com';
-
-function isGitHubContributionData(value: unknown): value is GitHubContributionData {
-  if (typeof value !== 'object' || value === null) return false;
-  const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate.site === 'string' &&
-    typeof candidate.username === 'string' &&
-    typeof candidate.repository === 'string' &&
-    typeof candidate.branch === 'string' &&
-    typeof candidate.generatedAt === 'string' &&
-    Array.isArray(candidate.days) &&
-    candidate.days.length === 7 &&
-    candidate.days.every((day) => {
-      if (typeof day !== 'object' || day === null) return false;
-      const contribution = day as Record<string, unknown>;
-      return (
-        typeof contribution.date === 'string' &&
-        /^\d{4}-\d{2}-\d{2}$/.test(contribution.date) &&
-        typeof contribution.count === 'number' &&
-        Number.isInteger(contribution.count) &&
-        contribution.count >= 0
-      );
-    })
-  );
-}
+const PUBLIC_CONTRIBUTION_API_BASE_URL = 'https://0661619230.com';
 
 function isEcosystemContributionData(value: unknown): value is EcosystemContributionData {
   if (typeof value !== 'object' || value === null) return false;
@@ -83,18 +44,15 @@ function isEcosystemContributionData(value: unknown): value is EcosystemContribu
 export default function ContributionWeekEmbed({
   site,
   repository,
-  branch,
 }: {
   site: string;
   repository: string;
   branch: string;
 }) {
-  const [data, setData] = useState<GitHubContributionData | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [ecoData, setEcoData] = useState<EcosystemContributionData | null>(null);
   const [ecoLoadError, setEcoLoadError] = useState<string | null>(null);
   const [ecoLoading, setEcoLoading] = useState(true);
-  const [source, setSource] = useState<ContributionSource>('eco');
+  const [source, setSource] = useState<ContributionSource>('github');
   const [refreshKey, setRefreshKey] = useState(0);
   const [headerElement, setHeaderElement] = useState<HTMLElement | null>(null);
 
@@ -103,91 +61,59 @@ export default function ContributionWeekEmbed({
   }, []);
 
   useEffect(() => {
-    const controller = new AbortController();
-    setData(null);
-    setLoadError(null);
-    async function loadContributions() {
-      try {
-        const response = await fetch('/github-contributions.json', {
-          cache: 'no-store',
-          signal: controller.signal,
-        });
-        if (response.status === 404) {
-          throw new Error('GitHub repository commit feed is not published yet.');
-        }
-        if (!response.ok) {
-          throw new Error(`GitHub contribution feed failed with HTTP ${response.status}.`);
-        }
-        const payload: unknown = await response.json();
-        if (
-          !isGitHubContributionData(payload) ||
-          payload.site !== site ||
-          payload.repository !== repository ||
-          payload.branch !== branch
-        ) {
-          throw new Error(
-            'GitHub commit data is invalid or belongs to another site, repository, or branch.',
-          );
-        }
-        setData(payload);
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        setLoadError(
-          error instanceof Error ? error.message : 'GitHub contributions could not be loaded.',
-        );
-      }
-    }
-    void loadContributions();
-    return () => {
-      controller.abort();
-    };
-  }, [site, repository, branch, refreshKey]);
+    const intervalId = window.setInterval(
+      () => setRefreshKey((current) => current + 1),
+      15 * 60 * 1000,
+    );
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   useEffect(() => {
+    if (source !== 'eco') return;
     const controller = new AbortController();
     setEcoData(null);
     setEcoLoadError(null);
     setEcoLoading(true);
 
-    async function loadEcosystemContributions() {
+    async function loadPublicContributions() {
       try {
         const response = await fetch(
-          `${ECO_CONTRIBUTION_API_BASE_URL}/api/public/client-contributions/${encodeURIComponent(site)}`,
+          `${PUBLIC_CONTRIBUTION_API_BASE_URL}/api/public/client-contributions/${encodeURIComponent(site)}`,
           { cache: 'no-store', signal: controller.signal },
         );
         if (!response.ok) {
-          throw new Error(`ECO contribution feed failed with HTTP ${response.status}.`);
+          throw new Error(`Public contribution feed failed with HTTP ${response.status}.`);
         }
         const payload: unknown = await response.json();
         if (!isEcosystemContributionData(payload)) {
-          throw new Error('ECO contribution data is invalid.');
+          throw new Error('Public contribution data is invalid.');
         }
         setEcoData(payload);
       } catch (error) {
         if (controller.signal.aborted) return;
         setEcoLoadError(
-          error instanceof Error ? error.message : 'ECO contributions could not be loaded.',
+          error instanceof Error ? error.message : 'Public contributions could not be loaded.',
         );
       } finally {
         if (!controller.signal.aborted) setEcoLoading(false);
       }
     }
 
-    void loadEcosystemContributions();
+    void loadPublicContributions();
     return () => {
       controller.abort();
     };
-  }, [site, refreshKey]);
+  }, [site, refreshKey, source]);
 
   const sourceLabel = source === 'eco' ? 'ECO' : 'GitHub';
   const hasSyncError =
     source === 'github'
-      ? Boolean(loadError)
+      ? Boolean(ecoLoadError || (!ecoLoading && (!ecoData || !ecoData.githubAvailable)))
       : Boolean(ecoLoadError || (!ecoLoading && !ecoData));
   const syncLabel = hasSyncError
     ? `${sourceLabel} sync failed`
     : source === 'github'
-      ? data ? 'GitHub synced' : 'Syncing GitHub'
+      ? ecoData?.githubAvailable ? 'GitHub synced' : 'Syncing GitHub'
       : ecoData ? 'ECO synced' : 'Syncing ECO';
 
   return headerElement
@@ -304,7 +230,7 @@ export default function ContributionWeekEmbed({
           >
             <div
               className="eco-contribution-header"
-              aria-label={`Last contributions from ${sourceLabel} for ${repository}/${branch}`}
+              aria-label={`Last contributions from ${sourceLabel} for the ${repository.split('/')[0]} GitHub account`}
             >
               <span className="eco-contribution-label">Last contributions</span>
               <div
@@ -334,10 +260,14 @@ export default function ContributionWeekEmbed({
                 aria-label={`Daily ${sourceLabel} contributions`}
               >
                 {Array.from({ length: 7 }, (_, index) => {
-                  const date = data?.days[index]?.date ?? ecoData?.days[index]?.date;
+                  const date = ecoData?.days[index]?.date;
                   const ecoDay = ecoData?.days.find((day) => day.date === date);
                   const dayCount =
-                    source === 'eco' ? ecoDay?.ecosystem : data?.days[index]?.count;
+                    source === 'eco'
+                      ? ecoDay?.ecosystem
+                      : ecoData?.githubAvailable
+                        ? ecoDay?.github
+                        : undefined;
                   const dayName = date
                     ? new Intl.DateTimeFormat(undefined, {
                         weekday: 'short',
@@ -367,6 +297,11 @@ export default function ContributionWeekEmbed({
                 type="button"
                 className={`eco-contribution-status${hasSyncError ? ' has-sync-error' : ''}`}
                 aria-label={`${syncLabel}. Click to refresh`}
+                title={
+                  ecoData
+                    ? `Updated ${new Date(ecoData.generatedAt).toLocaleString()}. Click to refresh`
+                    : `${syncLabel}. Click to refresh`
+                }
                 onClick={() => setRefreshKey((current) => current + 1)}
               >
                 <RefreshCw size={13} aria-hidden="true" />
