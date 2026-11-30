@@ -1,6 +1,6 @@
 {
   "method": "first-party source file bytes",
-  "totalSourceBytes": 289338,
+  "totalSourceBytes": 289462,
   "languages": [
     {
       "name": "Rust",
@@ -25,7 +25,7 @@
       "extension": ".py",
       "starterDirectory": "starters/python",
       "fileCount": 4,
-      "sourceBytes": 6244,
+      "sourceBytes": 6368,
       "actualPercent": 2.2,
       "equalPercent": 12.5
     },
