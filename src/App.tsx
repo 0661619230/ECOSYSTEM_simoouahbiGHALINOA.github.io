@@ -1,4 +1,3 @@
-import SocialFollowWidget from './components/SocialFollowWidget';
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { ECO_STORAGE_KEYS, readEcoCookie, setEcoCookie, writeSessionPreference } from './clientStorage';
 import {
@@ -27,9 +26,9 @@ import { EcoPreferencesPanel } from '@eco/browser-preferences/react';
 import ContributionWeekEmbed from './components/ContributionWeekEmbed';
 import PwaInstallButton from './components/PwaInstallButton';
 import LanguageShowcase from './components/LanguageShowcase';
-import GitHubFollowButton from './components/GitHubFollowButton';
 import TimelineVideo from './components/TimelineVideo';
 import TimelinePage from './TimelinePage';
+import MusicPage from './MusicPage';
 import ProtectedUsersPage from './protectedUSERS_root_path_secure/ProtectedUsersPage';
 
 const ThreeBackground = lazy(() => import('./components/ThreeBackground'));
@@ -167,14 +166,11 @@ function HomePage() {
           <p className="eyebrow">CREATOR &amp; MAINTAINER OF ECOS-SYS</p>
           <h1>Hi, I’m <span>simoouahbiGHALINOA.</span><br />I build <span className="gradient-text">ECOSYSTEM</span></h1>
           <p className="hero-subtitle">A personal home for my work, my ecosystem, and the music I enjoy. Built with @eco and connected to the open source project.</p>
-          <div className="hero-actions">
-            <SocialFollowWidget />
-            <a className="primary-button logo-button" href="/about.html"><ThemeModeIcon /> Get to know me <ArrowUpRight size={16} /></a>
-            <GitHubFollowButton />
-            <a className="secondary-button" href="#listen" onClick={(event) => {
-              event.preventDefault();
-              window.dispatchEvent(new Event('eco:open-music-library'));
-            }}><AudioLines size={16} /> Listen with me</a>
+          <div className="hero-actions standardized-actions">
+            <a className="primary-button logo-button hero-cta" href="https://0661619230.com"><ThemeModeIcon /> 0661619230.com <ArrowUpRight size={16} /></a>
+            <a className="secondary-button hero-cta" href={PROFILE_URL} target="_blank" rel="noreferrer"><Github size={16} /> GitHub profile <ArrowUpRight size={15} /></a>
+            <a className="secondary-button hero-cta" href="/about.html"><Info size={16} /> About <ArrowUpRight size={15} /></a>
+            <a className="secondary-button hero-cta" href="/music.html"><AudioLines size={16} /> Music <ArrowUpRight size={15} /></a>
           </div>
           <p className="hero-caption">One ecosystem · built in public · powered by curiosity</p>
         </div>
@@ -289,10 +285,11 @@ export default function App() {
   });
   const isAbout = pathname.endsWith('/about.html');
   const isTimeline = pathname.endsWith('/timeline.html');
+  const isMusic = pathname.endsWith('/music.html');
   const isProtectedUsers = pathname.startsWith('/protectedUSERS_root_path_secure');
 
   useEffect(() => {
-    const appPaths = new Set(['/', '/index.html', '/about.html', '/timeline.html', PROTECTED_USERS_URL]);
+    const appPaths = new Set(['/', '/index.html', '/about.html', '/timeline.html', '/music.html', PROTECTED_USERS_URL]);
     const handleNavigation = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
@@ -337,7 +334,9 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.title = isProtectedUsers
+    document.title = isMusic
+      ? 'Music Library'
+      : isProtectedUsers
       ? 'Protected Users | ECO'
       : isTimeline
         ? 'Work Timeline | ECO'
@@ -351,7 +350,7 @@ export default function App() {
     } catch {
       // The selected theme remains active for this page even if storage is disabled.
     }
-  }, [isAbout, isProtectedUsers, isTimeline, theme]);
+  }, [isAbout, isMusic, isProtectedUsers, isTimeline, theme]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -394,7 +393,7 @@ export default function App() {
         />
         <div className="main-container">
           <EcoLeftSidebar open={leftOpen} onClose={() => closeSidebar('left')} />
-          {isProtectedUsers ? <ProtectedUsersPage /> : isTimeline ? <TimelinePage /> : isAbout ? <AboutPage /> : <HomePage />}
+          {isMusic ? <MusicPage /> : isProtectedUsers ? <ProtectedUsersPage /> : isTimeline ? <TimelinePage /> : isAbout ? <AboutPage /> : <HomePage />}
           <EcoRightSidebar
             open={rightOpen}
             onClose={() => closeSidebar('right')}
